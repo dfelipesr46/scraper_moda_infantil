@@ -15,13 +15,16 @@ class TechDetector:
     def detect(url: str) -> Dict[str, str]:
         """Detecta la tecnología y retorna un diccionario con el stack."""
         try:
+            print(f"[*] Analizando: {url}")
             logger.info(f"Analizando tecnología de: {url}")
             headers = {
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',
                 'Accept-Language': 'es-ES,es;q=0.9,en;q=0.8',
             }
-            response = requests.get(url, timeout=20, headers=headers, allow_redirects=True)
+            
+            # Timeout más corto para evitar cuelgues
+            response = requests.get(url, timeout=5, headers=headers, allow_redirects=True)
             html = response.text.lower()
             
             # También chequear headers de respuesta
@@ -45,6 +48,7 @@ class TechDetector:
             elif "wixstatic.com" in html or "wix-image" in html or "wix-stores" in html:
                 tech = "Wix"
 
+            print(f"[OK] {url} -> {tech}")
             logger.info(f"Tecnología detectada para {url}: {tech}")
             return {
                 "url": url,
@@ -54,7 +58,24 @@ class TechDetector:
                 "html": html # Devolvemos el HTML para el extractor de metadatos
             }
 
+        except requests.exceptions.Timeout:
+            print(f"[TIMEOUT] {url} (no respondio en 5 segundos)")
+            logger.error(f"Timeout para {url}")
+            return {
+                "url": url,
+                "tech": "Error",
+                "error": "Timeout - El sitio no respondió a tiempo"
+            }
+        except requests.exceptions.ConnectionError:
+            print(f"[ERROR] ERROR DE CONEXION: {url}")
+            logger.error(f"Error de conexión para {url}")
+            return {
+                "url": url,
+                "tech": "Error",
+                "error": "Error de conexión - El sitio no está disponible"
+            }
         except Exception as e:
+            print(f"[ERROR] {url} - {str(e)[:50]}")
             logger.error(f"Error detectando tecnología para {url}: {e}")
             return {
                 "url": url,
@@ -113,7 +134,15 @@ class DiscoveryManager:
     def analyze_candidates(self, urls: List[str]) -> List[Dict]:
         """Toma una lista de URLs y las clasifica."""
         results = []
-        for url in urls:
+        total = len(urls)
+        
+        print(f"\n{'='*60}")
+        print(f"[INFO] Procesando {total} URLs...")
+        print(f"{'='*60}\n")
+        
+        for idx, url in enumerate(urls, 1):
+            print(f"\n[{idx}/{total}] Procesando URL...")
+            
             if not url.startswith("http"):
                 url = "https://" + url
             
@@ -134,6 +163,10 @@ class DiscoveryManager:
                 results.append(final_info)
             else:
                 results.append(tech_info)
+        
+        print(f"\n{'='*60}")
+        print(f"[COMPLETADO] {len(results)} URLs procesadas")
+        print(f"{'='*60}\n")
                 
         return results
 

@@ -70,6 +70,29 @@ class DiscoveryService:
 if __name__ == "__main__":
     service = DiscoveryService()
     # Ejecutamos una búsqueda de prueba
-    keywords = ["mayoristas ropa bebe medellin", "fabricas ropa infantil bogota"]
-    service.discover_by_keywords(keywords)
+    # Lista de URLs recolectadas para la primera prueba
+    collected_urls = [
+        "https://cielito.co/",
+        "https://bigboys.com.co/",
+        "https://confetexdecolombia.com/",
+        "https://www.lilianaesquivia.com/",
+        "https://lilocouture.com.co/",
+        "https://patprimo.com/",
+        "https://mayoristas.lindamia.co/",
+        "https://toffybaby.com/",
+        "https://bakancitos.com/",
+        "https://pamodiz.com/",
+        "https://latienditadelbebe.com.co/",
+        "https://mic.com.co/",
+        "https://babyfresh.com.co/",
+        "https://rogalet.com.co/",
+        "https://mayork.com.co/",
+        "https://jvkids.com.co/",
+        "https://citadela.co/",
+        "https://paraisoinfantil.com.co/"
+    ]
+
+    print(f"Iniciando descubrimiento para {len(collected_urls)} URLs recolectadas...")
+    service.discover_by_keywords(collected_urls)
+    # Sincronizamos con Google Sheets
     service.sync_to_sheets()

@@ -61,7 +61,11 @@ class GoogleSheetsExporter:
                 logger.info(f"Hoja de cálculo creada: {self.spreadsheet_name}")
                 logger.warning(f"IMPORTANTE: Comparte la hoja '{self.spreadsheet_name}' con tu email personal.")
 
-            worksheet = sh.get_worksheet(0)
+            try:
+                worksheet = sh.worksheet("Hoja 1")
+            except gspread.WorksheetNotFound:
+                logger.warning("No encontré la pestaña 'Hoja 1'. Usando la primera pestaña disponible.")
+                worksheet = sh.get_worksheet(0)
             
             # Limpiar y subir
             worksheet.clear()
