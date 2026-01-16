@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env/
+.venv/
+env/
+bin/
+lib/
+include/
+
+# Credentials & Secrets
+credentials.json
+.tokens/
+*.log
+.DS_Store
+
+# Data
+data/*.db
+data/*.sqlite
+data/*.csv
+data/scraped/
+!data/.gitkeep
